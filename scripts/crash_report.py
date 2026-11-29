@@ -75,7 +75,10 @@ class CrashReport:
             return 0
         node, code = self.crashed
         bar = "=" * 72
-        print(f"\n{bar}\n{node} crashed (exit code {code}). Its error:\n")
-        print("\n".join(self.error_of(node)))
+        if code >= 0xC0000000 or code == -11:  # Windows access violation and co, Linux/macOS segfault
+            print(f"\n{bar}\n{node} crashed in native code (exit code {hex(code) if code > 0 else code}): no Python error to show.")
+        else:
+            print(f"\n{bar}\n{node} crashed (exit code {code}). Its error:\n")
+            print("\n".join(self.error_of(node)))
         print(f"\nFull output above.\n{bar}")
         return 1
